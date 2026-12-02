@@ -60,7 +60,7 @@
       <template #body>
         <div class="space-y-5">
           <section v-for="section in instructionSections" :key="section.title">
-            <h3 class="mb-2 font-semibold text-[#e0004d]">{{ section.title }}</h3>
+            <h3 class="mb-2 font-semibold text-brand-500">{{ section.title }}</h3>
             <ol class="list-inside list-decimal space-y-1 text-sm text-black dark:text-black">
               <li v-for="step in section.steps" :key="step">{{ step }}</li>
             </ol>

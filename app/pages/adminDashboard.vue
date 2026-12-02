@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import type { TableColumn, } from '@nuxt/ui'
-  import type {FormError, DropdownMenuItem} from '@nuxt/ui'
+  import type { TableColumn, FormError, DropdownMenuItem } from '@nuxt/ui'  
   import type { Row } from '@tanstack/vue-table'
   import { getExpandedRowModel, } from '@tanstack/vue-table'
 
@@ -107,6 +106,27 @@
 
   const updatingUsers = ref<string[]>([])
 
+  function getErrorMessage(error: unknown, fallback: string): string {
+    if (typeof error !== 'object' || error === null) return fallback
+
+    const data = 'data' in error ? error.data : undefined
+
+    if (
+      typeof data === 'object'
+      && data !== null
+      && 'statusMessage' in data
+      && typeof data.statusMessage === 'string'
+    ) {
+      return data.statusMessage
+    }
+
+    if ('statusMessage' in error && typeof error.statusMessage === 'string') {
+      return error.statusMessage
+    }
+
+    return fallback
+  }
+
   async function updateUser(
     id: string,
     change: {
@@ -137,13 +157,10 @@
         icon: 'i-lucide-check-circle',
         color: 'success',
       })
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.add({
         title: 'Update failed',
-        description:
-          error.data?.statusMessage ??
-          error.statusMessage ??
-          'Could not update the user.',
+        description: getErrorMessage(error, 'Could not update the user.'),
         icon: 'i-lucide-circle-alert',
         color: 'error',
       })
@@ -261,13 +278,10 @@ async function addUser() {
       description: 'The user was successfully added to the database.',
       color: 'success',
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     toast.add({
       title: 'Could not create user',
-      description:
-        error.data?.statusMessage ??
-        error.statusMessage ??
-        'An unexpected error occurred.',
+      description: getErrorMessage(error, 'An unexpected error occurred.'),
       color: 'error',
     })
   } finally {
@@ -585,7 +599,7 @@ async function addUser() {
             </template>
 
             <!-- Expanded cell content with smooth transition wrapper -->
-            <template #expanded="{ row }" class="flex flex-col">
+            <template #expanded="{ row }">
               <Transition
                 appear
                 enter-active-class="transition-all duration-100 ease-out"
@@ -781,7 +795,7 @@ async function addUser() {
                   <UIcon name="i-heroicons-phone" class="size-6 shrink-0 text-brand-500" />
                   <div class="flex min-w-0 flex-col gap-1">
                     <span class="text-xs text-gray-500">Phone Number</span>
-                    <span class="text-sm font-medium break-words text-gray-900">{{ formatPhoneNumber(user.phoneNumber) }}</span>
+                    <span class="text-sm font-medium wrap-break-word text-gray-900">{{ formatPhoneNumber(user.phoneNumber) }}</span>
                   </div>
                 </div>
               
@@ -789,7 +803,7 @@ async function addUser() {
                   <UIcon name="i-heroicons-calendar" class="size-6 shrink-0 text-brand-500" />
                   <div class="flex min-w-0 flex-col gap-1">
                     <span class="text-xs text-gray-500">Created Account</span>
-                    <span class="text-sm font-medium break-words text-gray-900">{{ formatDateTime(user.createdAt) }}</span>
+                    <span class="text-sm font-medium wrap-break-word text-gray-900">{{ formatDateTime(user.createdAt) }}</span>
                   </div>
                 </div>
               
@@ -797,7 +811,7 @@ async function addUser() {
                   <UIcon name="i-heroicons-calendar-days" class="size-6 shrink-0 text-brand-500" />
                   <div class="flex min-w-0 flex-col gap-1">
                     <span class="text-xs text-gray-500">Last Updated</span>
-                    <span class="text-sm font-medium break-words text-gray-900">{{ formatDateTime(user.updatedAt) }}</span>
+                    <span class="text-sm font-medium wrap-break-word text-gray-900">{{ formatDateTime(user.updatedAt) }}</span>
                   </div>
                 </div>
               </div>
@@ -884,7 +898,7 @@ async function addUser() {
             form="add-user-form"
             label="Submit"
             :loading="addingUser"
-            :disable="addingUser"
+            :disabled="addingUser"
             class="bg-[#C8294F] hover:bg-[#a82142]"
           />
           <UButton color="neutral" variant="ghost" label="Cancel" @click="addOpen = false" />
