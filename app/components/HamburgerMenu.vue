@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  import { authClient } from '../utils/auth-client'
+  const props = defineProps<{ isAdmin?: boolean; isSignedIn?: boolean; isSigningOut?: boolean }>()
+  const emit = defineEmits<{ logout: [] }>()
 
-  const props = defineProps<{ isAdmin?: boolean }>()
-
-  const { data: session } = await authClient.useSession(useFetch)
   const isOpen = ref(false)
 
   const links = [
@@ -24,11 +22,6 @@
     isOpen.value = false
   }
 
-  async function logout() {
-    await authClient.signOut()
-    closeMenu()
-    await navigateTo('/auth')
-  }
 </script>
 
 <template>
@@ -81,10 +74,11 @@
           </NuxtLink>
           <InstallInstructions mobile-menu />
           <button
-            v-if="session"
+            v-if="isSignedIn"
             type="button"
+            :disabled="isSigningOut"
             class="block w-full rounded-md px-3 py-4 text-center text-xl font-bold hover:bg-gray-100"
-            @click="logout"
+            @click="emit('logout')"
           >
             Logout
           </button>
