@@ -1,8 +1,11 @@
 <script setup lang="ts">
   import { authClient } from './utils/auth-client'
 
-  const { data: session } = await authClient.useSession(useFetch)
-
+  const toast = useToast()
+  const isSigningOut = ref(false)
+  const { data: session } = await authClient.useSession((url: string, { ref: sessionSignal }: { ref: Ref<boolean> }) =>
+    useFetch(url, { watch: [sessionSignal] }),
+  )
 
   interface CurrentUser {
     id: string
@@ -12,7 +15,7 @@
     blocked: boolean
   }
 
-  const { data: currentUser, refresh: refreshCurrentUser } =
+  const { data: currentUser } =
     await useAsyncData<CurrentUser | null>( 'current-user',
       async () => {
         if (!session.value?.user) { return null }
@@ -26,8 +29,17 @@
   )
 
   async function logout() {
-    await authClient.signOut()
-    await navigateTo('/auth')
+    if (isSigningOut.value) return
+    isSigningOut.value = true
+
+    try {
+      await authClient.signOut({ fetchOptions: { throw: true } })
+      await navigateTo('/auth', { external: true, replace: true })
+    } catch {
+      toast.add({ title: 'Could not log out', description: 'Please try again.', color: 'error' })
+    } finally {
+      isSigningOut.value = false
+    }
   }
 </script>
 
@@ -39,7 +51,13 @@
           <UContainer
             class="relative grid h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 sm:px-6 lg:px-8"
           >
-            <HamburgerMenu :is-admin="isAdmin" class="-ml-3 lg:hidden" />
+            <HamburgerMenu
+              :is-admin="isAdmin"
+              :is-signed-in="!!session?.user"
+              :is-signing-out="isSigningOut"
+              class="-ml-3 lg:hidden"
+              @logout="logout"
+            />
 
             <div class="hidden min-w-0 items-center gap-1 justify-self-start lg:flex">
               <nav class="flex min-w-0 items-center gap-1" aria-label="Main navigation">
@@ -98,8 +116,9 @@
                 Profile
               </NuxtLink>
               <button
-                v-if="session"
+                v-if="session?.user"
                 type="button"
+                :disabled="isSigningOut"
                 class="hidden rounded-md px-4 py-2 font-bold whitespace-nowrap text-[#e0004d] hover:bg-gray-100 lg:inline-flex"
                 @click="logout"
               >
