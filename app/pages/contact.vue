@@ -3,14 +3,19 @@
 </script>
 
 <template>
-  <section aria-labelledby="contact-heading" class="bg-brand-600 py-12 sm:py-16 lg:py-24">
-    <UContainer class="grid max-w-5xl items-center gap-8 md:grid-cols-[2fr_3fr] md:gap-12">
-      <h1 id="contact-heading" class="text-4xl font-bold text-white sm:text-5xl">Contact Us</h1>
+  <section aria-labelledby="contact-heading">
+    <header class="bg-brand-600 py-12 text-white sm:py-16">
+      <UContainer class="max-w-5xl">
+        <h1 id="contact-heading" class="text-4xl font-bold sm:text-5xl">Contact Us</h1>
+      </UContainer>
+    </header>
 
-      <address class="divide-brand-100 divide-y rounded-3xl bg-white px-5 py-2 not-italic sm:px-8">
+    <UContainer class="max-w-5xl py-8 sm:py-12">
+      <h2 class="mb-4 text-2xl font-bold text-gray-900">Reach Stronger Women</h2>
+      <address class="grid gap-4 not-italic md:grid-cols-3">
         <a
           href="tel:+14693078488"
-          class="group flex items-center gap-3 rounded-lg py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:gap-4"
+          class="group flex items-start gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 md:flex-col"
         >
           <span class="bg-brand-50 text-brand-600 grid size-10 shrink-0 place-items-center rounded-full">
             <UIcon name="i-lucide-phone" class="size-5" aria-hidden="true" />
@@ -24,7 +29,7 @@
         </a>
         <a
           href="mailto:help@strongerwomen.com"
-          class="group flex items-center gap-3 rounded-lg py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:gap-4"
+          class="group flex items-start gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 md:flex-col"
         >
           <span class="bg-brand-50 text-brand-600 grid size-10 shrink-0 place-items-center rounded-full">
             <UIcon name="i-lucide-mail" class="size-5" aria-hidden="true" />
@@ -36,6 +41,18 @@
             </span>
           </span>
         </a>
+        <div class="flex items-start gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:flex-col">
+          <span class="bg-brand-50 text-brand-600 grid size-10 shrink-0 place-items-center rounded-full">
+            <UIcon name="i-lucide-mailbox" class="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p class="text-sm text-gray-600">Mailing address</p>
+            <p class="font-semibold text-gray-900 sm:text-lg">
+              PO Box 6512<br />
+              McKinney, TX 75071
+            </p>
+          </div>
+        </div>
       </address>
     </UContainer>
   </section>
