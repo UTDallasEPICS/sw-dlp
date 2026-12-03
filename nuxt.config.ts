@@ -35,6 +35,8 @@ export default defineNuxtConfig({
     },
   },
   pwa: {
+    // Turn PWA off in Vitest so virtual:pwa-register/vue is never imported
+    disable: process.env.VITEST === 'true',
     registerType: 'autoUpdate',
     manifest: {
       name: 'Stronger Women Digital Learning Platform',
