@@ -1,12 +1,11 @@
 import { betterAuth } from 'better-auth'
-import { APIError, changeEmail, createAuthMiddleware } from 'better-auth/api'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db } from './db'
 import { env } from './env'
 import { emailOTP } from 'better-auth/plugins/email-otp'
 import nodemailer from 'nodemailer'
 import { z } from 'zod'
-import { user } from '~~/server/db/schema'
 
 const signupDetails = z.object({
   name: z.string().trim().min(1),
@@ -35,7 +34,15 @@ const transporter = nodemailer.createTransport({
   },
 })
 
+const authUrl = env.BETTER_AUTH_URL ? new URL(env.BETTER_AUTH_URL) : undefined
+const localHosts = ['localhost', '127.0.0.1']
+const trustedOrigins =
+  process.env.NODE_ENV === 'development' && authUrl && localHosts.includes(authUrl.hostname)
+    ? localHosts.map((host) => `${authUrl.protocol}//${host}${authUrl.port ? `:${authUrl.port}` : ''}`)
+    : []
+
 export const auth = betterAuth({
+  trustedOrigins,
   database: drizzleAdapter(db, {
     provider: 'sqlite',
   }),
