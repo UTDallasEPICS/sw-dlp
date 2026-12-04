@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "better-auth.session_token",
+      "value": "ZVjRuNnxsMex5oqieGzfVdPPKzge7jcQ.r7n7ynrHDazuofg2%2FXzCOKk%2Buwc%2F4zgIYzETqXk5ZM8%3D",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1796946813.519286,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "nuxt-color-mode",
+          "value": "light"
+        }
+      ]
+    }
+  ]
+}

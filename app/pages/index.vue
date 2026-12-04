@@ -31,12 +31,17 @@
           :to="`/chapters/${badge.slug}`"
           :aria-label="`${badge.title} coffee mug badge, ${badge.earned ? 'earned' : 'locked'}`"
           :title="badge.title"
-          class="grid aspect-square w-full max-w-18 place-items-center rounded-full border focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+          class="relative block aspect-square w-full max-w-18 overflow-hidden rounded-full border focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
           :class="badge.earned
-            ? 'border-brand-500 bg-brand-500/10 text-brand-500'
-            : 'border-gray-200 bg-gray-100 text-gray-500'"
+            ? 'border-brand-500 bg-brand-500/10'
+            : 'border-gray-200 bg-gray-100'"
         >
-          <UIcon name="i-lucide-coffee" class="size-5 sm:size-7" aria-hidden="true" />
+          <img
+            src="/pink_heart_mug_updated.png"
+            alt=""
+            class="absolute inset-0 size-full scale-120 object-cover"
+            :class="{ 'opacity-50 grayscale': !badge.earned }"
+          />
         </NuxtLink>
       </div>
     </div>
