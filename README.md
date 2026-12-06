@@ -100,6 +100,22 @@ To test the Admin Dashboard locally, sign up first, then use `pnpm db:studio` to
 - Run `pnpm db:seed` to load the course structure and chapter content, including video and activity metadata. The seed reads from [server/data/lessons.ts](server/data/lessons.ts) and [app/assets/Contents/](app/assets/Contents/).
 - The platform was built from scratch. All initial course content is included in this repository, and no data import from a previous system is required.
 
+### Convert a PDF to Markdown
+
+The [PDF converter](docs/converter%20copy.py) extracts the participant guide into section Markdown files and image assets. It requires Python and PyMuPDF:
+
+```sh
+python -m pip install pymupdf
+```
+
+From the repository root, place the PDF named `5.3.18 PG STE USA English for pdf.pdf` in the root directory and run:
+
+```sh
+python "docs/converter copy.py"
+```
+
+The script writes the generated Markdown files and extracted images to `output_markdown/`. To use a different input PDF or output directory, update `PDF_PATH` or `OUTPUT_DIR` near the top of the script before running it.
+
 ## Deployment
 
 The repository is configured to deploy pushes to `stage` and `prod` to AWS ECS in `us-east-2`. [The shared GitHub Actions workflow](.github/workflows/deploy.yml) builds a Linux ARM64 image, uploads the migration bundle to S3, invokes the migration Lambda, pushes the image to ECR after migrations succeed, and requests an ECS service deployment.
