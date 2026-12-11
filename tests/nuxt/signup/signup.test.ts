@@ -2,13 +2,12 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mountSuspended, mockNuxtImport, registerEndpoint } from '@nuxt/test-utils/runtime'
-import Signup from '../../../app/pages/signup.vue'
+import Signup from '../../../app/pages/signup/verify.vue'
 
 // Mock functions
 const mocks = vi.hoisted(() => ({
   verify: vi.fn(),
   navigate: vi.fn(),
-  toast: vi.fn(),
 }))
 
 // Mock authentication
@@ -20,11 +19,8 @@ vi.mock('../../../app/utils/auth-client', () => ({
   },
 }))
 
-// Mock navigation and notifications
+// Mock navigation
 mockNuxtImport('navigateTo', () => mocks.navigate)
-mockNuxtImport('useToast', () => () => ({
-  add: mocks.toast,
-}))
 
 // Mock session endpoint for authentication middleware
 registerEndpoint('/api/auth/get-session', () => null)
@@ -45,7 +41,7 @@ describe('Signup Page', () => {
   // Test 2: Email address
   it('displays the user email address', async () => {
     const wrapper = await mountSuspended(Signup, {
-      route: '/signup?email=sally@example.com',
+      route: '/signup/verify?email=sally@example.com',
     })
 
     expect(wrapper.text()).toContain('sally@example.com')
@@ -68,7 +64,7 @@ describe('Signup Page', () => {
   // Test 5: OTP and account information
   it('submits the OTP and user information', async () => {
     const wrapper = await mountSuspended(Signup, {
-      route: '/signup?email=sally@example.com&name=Sally&phone=1234567890',
+      route: '/signup/verify?email=sally@example.com&name=Sally&phone=1234567890',
     })
 
     await wrapper.findComponent({ name: 'UPinInput' }).setValue(['1', '2', '3', '4', '5', '6'])
@@ -81,14 +77,15 @@ describe('Signup Page', () => {
         otp: '123456',
         name: 'Sally',
         phoneNumber: '1234567890',
+        fetchOptions: { headers: { 'x-auth-intent': 'signup' } },
       })
     })
   })
 
   // Test 6: Successful signup
-  it('redirects home after successful verification', async () => {
+  it('redirects to the dashboard after successful verification', async () => {
     const wrapper = await mountSuspended(Signup, {
-      route: '/signup?email=sally@example.com',
+      route: '/signup/verify?email=sally@example.com',
     })
 
     await wrapper.findComponent({ name: 'UPinInput' }).setValue(['1', '2', '3', '4', '5', '6'])
@@ -96,9 +93,7 @@ describe('Signup Page', () => {
     await wrapper.find('form').trigger('submit')
 
     await vi.waitFor(() => {
-      expect(mocks.navigate).toHaveBeenCalledWith('/', {
-        external: true,
-      })
+      expect(mocks.navigate).toHaveBeenCalledWith('/dashboard')
     })
   })
 
@@ -109,7 +104,7 @@ describe('Signup Page', () => {
     })
 
     const wrapper = await mountSuspended(Signup, {
-      route: '/signup?email=sally@example.com',
+      route: '/signup/verify?email=sally@example.com',
     })
 
     await wrapper.findComponent({ name: 'UPinInput' }).setValue(['1', '2', '3', '4', '5', '6'])
@@ -117,11 +112,7 @@ describe('Signup Page', () => {
     await wrapper.find('form').trigger('submit')
 
     await vi.waitFor(() => {
-      expect(mocks.toast).toHaveBeenCalledWith({
-        title: 'Error',
-        description: 'Invalid verification code',
-        color: 'error',
-      })
+      expect(wrapper.get('[data-slot="error"]').text()).toBe('Invalid verification code')
     })
   })
 
@@ -131,6 +122,6 @@ describe('Signup Page', () => {
 
     await wrapper.get('button[type="button"]').trigger('click')
 
-    expect(mocks.navigate).toHaveBeenCalledWith('/auth')
+    expect(mocks.navigate).toHaveBeenCalledWith('/signup')
   })
 })

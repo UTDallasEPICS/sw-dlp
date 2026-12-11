@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { authClient } from '../utils/auth-client'
 
 const route = useRoute()
-const toast = useToast()
+const fieldError = ref<string>()
 
 const email = computed(() => route.query.email as string)
 const otp = ref<string[]>([])
@@ -13,15 +13,16 @@ const schema = z.object({
 })
 
 async function handleVerify() {
+  fieldError.value = undefined
   const { error } = await authClient.signIn.emailOtp({
     email: email.value,
     otp: otp.value.join(''),
   })
 
   if (error) {
-    toast.add({ title: 'Error', description: error.message, color: 'error' })
+    fieldError.value = error.message || 'Something went wrong. Please try again.'
   } else {
-    await navigateTo('/dashboard')
+    await navigateTo('/')
   }
 }
 
@@ -31,7 +32,7 @@ function goBack() {
 </script>
 
 <template>
-  <div class="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
+  <div class="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12 text-black">
     <div class="w-full max-w-md">
       <!-- logo header ... -->
       <div class="rounded-2xl border border-gray-100 bg-white p-10 shadow-2xl shadow-brand-500/20">
@@ -41,13 +42,13 @@ function goBack() {
         </p>
 
         <UForm :schema="schema" :state="{ otp }" class="space-y-6" @submit="handleVerify">
-          <UFormField name="otp">
+          <UFormField name="otp" :error="fieldError">
             <UPinInput
               v-model="otp"
               otp
               :length="6"
               size="lg"
-              class="flex w-full items-center justify-center"
+              class="otp-input flex w-full items-center justify-center"
             />
           </UFormField>
 
@@ -70,3 +71,11 @@ function goBack() {
     </div>
   </div>
 </template>
+
+<style scoped>
+  .otp-input :deep(input) {
+    color: #000 !important;
+    -webkit-text-fill-color: #000;
+    caret-color: #000;
+  }
+</style>

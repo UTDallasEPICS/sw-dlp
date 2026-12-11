@@ -15,6 +15,62 @@
       "when": 1791416436390,
       "tag": "0001_good_maximus",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1793070672740,
+      "tag": "0002_wet_human_torch",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1793218327178,
+      "tag": "0003_wakeful_loners",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1793305624076,
+      "tag": "0004_good_wild_pack",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1793854828561,
+      "tag": "0005_nice_fabian_cortez",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1793935223962,
+      "tag": "0006_massive_snowbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1794988830916,
+      "tag": "0007_ordinary_gravity",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795039265228,
+      "tag": "0008_fresh_proteus",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796936195313,
+      "tag": "0009_bored_wind_dancer",
+      "breakpoints": true
     }
   ]
 }

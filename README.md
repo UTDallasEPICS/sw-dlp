@@ -1,174 +1,136 @@
-# Nuxt Template (Better Auth + Drizzle + SQLite)
+# Stronger Women Digital Learning Platform
 
-A modern, production-ready Nuxt 4 template featuring a robust authentication system, ORM integration, and a clean UI foundation.
+The Stronger Women Digital Learning Platform delivers a 15-chapter course online. Learners read course materials, watch videos, complete activities, and track their progress through chapter badges. They can also submit prayer requests and find support resources. Stronger Women staff use the admin dashboard to manage accounts and review learner progress.
 
-## Features
+## Roles and workflows
 
-- **Nuxt 4**: The latest and greatest from the Nuxt team.
-- **Better Auth**: Comprehensive authentication with **Email OTP** support.
-- **Drizzle**: Type-safe ORM for interacting with the database.
-- **SQLite**: Lightweight, zero-configuration database, ideal for development and small-to-medium projects.
-- **Nuxt UI v4**: Beautiful, accessible, and customizable UI components built with Tailwind CSS.
-- **Nodemailer**: Pre-configured for sending verification emails via Gmail.
-- **Vitest**: A ready-to-run testing baseline with an example component test. See [Testing](#testing).
+- **Learner** — Create an account with a name, email, and phone number. Verify the email with a one-time code, then use the dashboard to open a chapter. Work through the available videos, readings, and activities. Return to the dashboard to check chapter badges or resume the course. Use the menu to manage your profile, submit or review your prayer requests, find support resources, contact Stronger Women, or sign out. On later visits, request a fresh sign-in code by email.
+- **Administrator** — Sign in with an administrator account and open the Admin Dashboard. Search or filter accounts, open a learner's record to review completed chapters and prayer requests, and add or edit staff notes. Create accounts or update their roles and verification or blocked status as needed.
 
-## Stack
+## Functional requirements by page
 
-- **Framework**: [Nuxt](https://nuxt.com/)
-- **Auth**: [Better Auth](https://www.better-auth.com/)
-- **ORM**: [Drizzle](https://orm.drizzle.team/)
-- **Database**: [SQLite](https://sqlite.org/)
-- **UI Framework**: [Nuxt UI](https://ui.nuxt.com/)
-- **Email**: [Nodemailer](https://nodemailer.com/)
+| Page                                         | Operations                                                                                                                                                                                                                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Login request (`/auth`)                      | Request a sign-in code for an existing, unblocked account or navigate to signup.                                                                                                                                                                                                     |
+| Login verification (`/login`)                | Enter the emailed code to sign in or go back to the email entry screen.                                                                                                                                                                                                              |
+| Signup (`/signup`)                           | Enter name, email, and phone number and request an account verification code.                                                                                                                                                                                                        |
+| Signup verification (`/signup/verify`)       | Verify the email to create the account and enter the dashboard.                                                                                                                                                                                                                      |
+| Dashboard (`/`, `/dashboard`)                | Browse the course table of contents, open chapters, and see which chapter badges have been earned.                                                                                                                                                                                   |
+| Course page (`/chapters/:slug`)              | Navigate course content, view videos where available, and record reading progress. Complete the reading pages before submitting activities where available. Submit multiple-choice and short-answer responses, view saved progress, and earn badges for completed numbered chapters. |
+| Profile (`/profile`, `/profile-edit/:field`) | View and update name, phone number, and email. Verify a new email address with a code sent to that address. The field-specific routes support mobile editing.                                                                                                                        |
+| Prayer Request (`/prayer-request`)           | Submit a request and view your previous requests.                                                                                                                                                                                                                                    |
+| Emergency Resources (`/resources`)           | View U.S. support hotline information and open the listed contact options.                                                                                                                                                                                                           |
+| Contact (`/contact`)                         | Open an email to the Stronger Women support address.                                                                                                                                                                                                                                 |
+| Admin Dashboard (`/adminDashboard`)          | View account totals, search users, and filter by role or status. Add users, change their roles or status, review completed chapters and prayer requests, and create or edit notes. Access requires an unblocked administrator account.                                               |
 
-## Getting Started
+Signed-in users can navigate between pages and sign out from the app menu. Supported browsers also offer home-screen installation as a progressive web app.
 
-See the [Documentation](#documentation) section for topic guides. Otherwise, follow the setup steps below.
+## Tech stack and integrations
 
-### 1. Clone the repository
+| Technology or service                                        | Role in the project                                                                                                                                                                     |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nuxt 4, Vue 3, and TypeScript                                | Full-stack framework. Vue pages and components live in `app/`, and Nuxt server API routes live in `server/api/`.                                                                        |
+| SQLite, better-sqlite3, and Drizzle ORM                      | Store accounts, sessions, course content, progress, responses, prayer requests, and notes. Drizzle Kit manages schema migrations and provides Drizzle Studio for inspecting local data. |
+| Nuxt UI 4, Tailwind CSS, Iconify, and TanStack Vue Table     | Supply styling, components, icons, and admin table tooling.                                                                                                                             |
+| Nuxt Content, Nuxt Image, gray-matter, and Zod               | Support content and image handling, Markdown frontmatter parsing, and validation.                                                                                                       |
+| `@vite-pwa/nuxt`                                             | Provides the installable web app manifest and service worker.                                                                                                                           |
+| Better Auth                                                  | Manages passwordless sign-in, signup, email changes, and sessions through the application's SQLite database.                                                                            |
+| Nodemailer and SMTP                                          | Send one-time codes for signup, sign-in, and email changes. The example configuration uses Gmail SMTP.                                                                                  |
+| YouTube IFrame Player API                                    | Embeds course videos and reports player interaction to the chapter page for progress tracking.                                                                                          |
+| GitHub Actions, Docker, and AWS                              | Run CI and deploy container images. AWS ECR stores images, S3 holds migration bundles, Lambda runs migrations, and ECS runs the application.                                            |
+| Node.js, pnpm, Vitest, Nuxt Test Utils, ESLint, and Prettier | Provide local development, dependency management, automated tests, linting, and formatting.                                                                                             |
 
-```bash
-git clone <your-repo-url>
-cd nuxt-template
+## Local development
+
+Use Node.js 22 and pnpm 10 to match CI. Docker is used for deployment builds.
+
+### 1. Clone, install, and create the environment file
+
+```sh
+git clone https://github.com/UTDallasEPICS/sw-dlp.git
+cd sw-dlp
+pnpm install --frozen-lockfile
 ```
 
-### 2. Install dependencies
+Copy `.env.example` to `.env` with `cp .env.example .env` on macOS/Linux or `Copy-Item .env.example .env` in PowerShell. Set the following values in `.env`.
 
-This project uses `pnpm`, but you can use `npm` as well.
+| Variable             | Local value or purpose                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | `file:./dev.db` for a SQLite file in the repository root.                                                                  |
+| `BETTER_AUTH_SECRET` | A unique random secret. Generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. |
+| `BETTER_AUTH_URL`    | `http://localhost:3000`. Use the same origin when opening the app.                                                         |
+| `EMAIL_HOST`         | SMTP hostname, such as `smtp.gmail.com`. The server connects on port 587.                                                  |
+| `EMAIL_USER`         | The SMTP account username.                                                                                                 |
+| `EMAIL_PASS`         | The SMTP password or app password for your account.                                                                        |
+| `EMAIL_FROM`         | A sender address authorized by your SMTP provider.                                                                         |
 
-```bash
-pnpm install
-```
+### 2. Initialize and seed the database
 
-### 3. Setup Environment Variables
+Run from the repository root. Set `DATABASE_URL` in the shell as well because the Drizzle CLI configuration reads the process environment directly. If you chose a different file in `.env`, use that same value here.
 
-Copy the example environment file and fill in your details.
-
-```bash
-cp .env.example .env
-```
-
-Open `.env` and configure the following:
-
-- `DATABASE_URL`: The SQLite connection string (default: `file:./dev.db`).
-- `BETTER_AUTH_SECRET`: A secure random string for encryption. You can generate one using `openssl rand -hex 32`.
-- `BETTER_AUTH_URL`: The base URL of your application (default: `http://localhost:3000`).
-- `EMAIL_USER`: Your Gmail address (for OTP delivery).
-- `EMAIL_PASS`: Your Gmail App Password. [How to generate an App Password](https://support.google.com/accounts/answer/185833).
-
-### 4. Database Setup
-
-Initialize your SQLite database and run migrations. You will need to run this command anytime you need to change or create a database.
-
-```bash
+```sh
+# macOS / Linux
+export DATABASE_URL='file:./dev.db'
 pnpm db:migrate
+pnpm db:seed
 ```
 
-During development, if there are any database changes since the last migration, you will need to generate a new migration.
-
-```bash
-pnpm db:generate
+```powershell
+# Windows PowerShell
+$env:DATABASE_URL = 'file:./dev.db'
+pnpm db:migrate
+pnpm db:seed
 ```
 
-### 5. Start the development server
+The seed loads the course structure and Markdown content, including chapter video and activity metadata. It also adds a sample learner. Run the seed again locally after changing the course data. Use `pnpm db:studio` from the same shell to inspect the database.
 
-```bash
+### 3. Start the app and sign in
+
+```sh
 pnpm dev
 ```
 
-Your application will be available at `http://localhost:3000`.
+Open `http://localhost:3000/signup`, sign up with an email address you can access, and enter the code from your inbox. On subsequent visits, open `/auth` and request a sign-in code. The seeded sample account uses a placeholder email address, so use your own account to test OTP delivery.
 
-### 6. How to Login
+To test the Admin Dashboard locally, sign up first, then use `pnpm db:studio` to set `admin` to true on your own row in the `user` table in your development database. Open `/adminDashboard` with that account.
 
-Login requires an email address that already exists in the database.
+## Database migrations and data imports
 
-- **Option A: Use the seeded user**
-  Go to `/auth` and log in with `email@example.com`.
-- **Option B: Use your own email**
-  Update `server/db/seed.ts` with your email, then run `pnpm db:seed` to re-seed.
+- The database schema lives in [server/db/schema.ts](server/db/schema.ts), and the SQLite migrations live in [drizzle/](drizzle/). Run `pnpm db:migrate` to apply them. After changing the schema, run `pnpm db:generate`, review the generated SQL, and apply the new migration.
+- Run `pnpm db:seed` to load the course structure and chapter content, including video and activity metadata. The seed reads from [server/data/lessons.ts](server/data/lessons.ts) and [app/assets/Contents/](app/assets/Contents/).
+- The platform was built from scratch. All initial course content is included in this repository, and no data import from a previous system is required.
 
-**To get your OTP:**
+### Convert a PDF to Markdown
 
-- Check your configured email inbox.
-- **Or**, run `pnpm db:studio` to open **Drizzle Studio** and look in the `verification` table.
+The [PDF converter](docs/converter%20copy.py) extracts the participant guide into section Markdown files and image assets. It requires Python and PyMuPDF:
 
-## Project Structure
-
-- `app/`: Frontend code (pages, components, assets, composables).
-- `server/`: Backend code (API routes, authentication logic, database utilities).
-- `server/db/`: Database schema and seed scripts.
-- `drizzle/`: Generated migrations.
-- `public/`: Static assets.
-- `tests/`: Automated tests (Vitest).
-- `docs/`: Topic guides (see [Documentation](#documentation)).
-
-## Documentation
-
-Topic guides live in the [`docs/`](docs/) directory:
-
-- [`docs/testing.md`](docs/testing.md) — Vitest testing guide (from-zero, for beginners).
-- [`docs/better_auth.md`](docs/better_auth.md) — Better Auth setup and usage.
-- [`docs/file_upload_and_serve.md`](docs/file_upload_and_serve.md) — Uploading and serving files.
-- [`docs/mcp.md`](docs/mcp.md) — Recommended MCP servers for AI coding assistants.
-
-## Testing
-
-This template ships with a small **Vitest** testing baseline and an example component test,
-so every project starts with a working `pnpm test` command and a reference to copy from.
-
-```bash
-pnpm test        # run all tests once
-pnpm test:watch  # re-run tests as you edit (Ctrl+C to stop)
+```sh
+python -m pip install pymupdf
 ```
 
-The baseline is intentionally self-contained: it needs **no `.env` file, no database, no real
-email, no browser installation, no dev server, and no customer data**. Clone, `pnpm install`,
-and `pnpm test` works immediately.
+From the repository root, place the PDF named `5.3.18 PG STE USA English for pdf.pdf` in the root directory and run:
 
-New to testing? The [**Testing guide**](docs/testing.md) walks a complete beginner through
-running, reading, writing, reviewing, and troubleshooting tests — and explains the expectation
-that merge requests include a meaningful test for changed behavior.
+```sh
+python "docs/converter copy.py"
+```
 
-CI runs `pnpm test` automatically on every pull request and on pushes to `dev`/`stage`/`prod`
-(see `.github/workflows/test.yml`), so a broken or missing test is visible before it merges.
+The script writes the generated Markdown files and extracted images to `output_markdown/`. To use a different input PDF or output directory, update `PDF_PATH` or `OUTPUT_DIR` near the top of the script before running it.
 
-> Browser/end-to-end testing (Playwright) is intentionally kept separate from this template.
+## Deployment
 
-## GitHub Actions Configuration
+The repository is configured to deploy pushes to `stage` and `prod` to AWS ECS in `us-east-2`. [The shared GitHub Actions workflow](.github/workflows/deploy.yml) builds a Linux ARM64 image, uploads the migration bundle to S3, invokes the migration Lambda, pushes the image to ECR after migrations succeed, and requests an ECS service deployment.
 
-**Important**: You must update the GitHub Actions workflow to point to your own repository and AWS configuration.
+The workflow expects GitHub secrets `ACTIONS_ROLE_ARN` and `CLUSTER_NAME`, a `REPOSITORY` variable, and provisioned AWS resources for each environment. The running app needs the environment variables listed above, with `BETTER_AUTH_URL` set to the deployed origin and `DATABASE_URL` pointing to persistent SQLite storage accessible to the application and migration runner. The app exposes `/api/health` for health checks.
 
-### Update GitHub Actions
+The workflow passes an optional seed flag via `SEED_MIGRATION`. Before enabling it, verify that the migration runner can access `server/data/` and `app/assets/Contents/`. The seed needs both directories, and the workflow's migration ZIP currently omits them. Confirm the live URL and AWS account ownership with the deployment team.
 
-Add the following Secrets and Variables to your repository:
+## Development checks
 
-1. **ACTIONS_ROLE_ARN (Secret)**:
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:watch
+```
 
-   ```yaml
-   arn:aws:iam::YOUR-AWS-ACCOUNT-ID:role/YOUR-ROLE-NAME
-   ```
-
-2. **REPOSITORY (Variable)**:
-
-   ```yaml
-   your-repository-name
-   ```
-
-Optionally, you may update the AWS region.
-
-3. **AWS Region** (the `aws-region` in `.github/workflows/deploy.yml`):
-   ```yaml
-   aws-region: your-aws-region
-   ```
-
-### Required AWS Setup
-
-Before the GitHub Actions will work, you need:
-
-1. **AWS ECR Repository**: Create a repository in Amazon ECR
-2. **IAM Role**: Create a role with GitHub Actions OIDC provider and ECR permissions
-3. **GitHub Secrets**: Ensure your repository has the necessary AWS permissions
-
-## License
-
-MIT
+CI runs lint, type checking, and tests on pull requests and pushes to `dev`, `stage`, and `prod`. See the [testing guide](docs/testing.md) for details.
