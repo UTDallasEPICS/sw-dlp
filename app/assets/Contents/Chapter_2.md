@@ -133,8 +133,6 @@ Once we realize we are in an abusive situation or have just survived one; it is 
 
 It is not surprising that eventually you are jolted awake. God has promised us that all darkness will be revealed. God is the light and his brightness will outshine all others.
 
-> -
-
 > _“If I say, ‘Surely the darkness will hide me and the light become night around me,’ even the darkness will not be dark to you; the night will shine like the day, for darkness is as light to you.”_”*  
 > **— Psalms 139:11 (NIV)**
 

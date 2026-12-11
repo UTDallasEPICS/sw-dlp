@@ -65,7 +65,7 @@ export default defineNuxtConfig({
       globIgnores: ['**/favicon.ico'],
     },
     devOptions: {
-      enabled: true, // Allows testing PWA behavior in dev mode
+      enabled: true,
       type: 'module',
     },
   },
