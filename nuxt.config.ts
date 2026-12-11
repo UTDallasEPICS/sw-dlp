@@ -2,8 +2,20 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@nuxt/ui', '@nuxt/image', '@nuxt/eslint'],
-  css: ['./assets/css/main.css'],
+  modules: ['@nuxt/ui', '@nuxt/image', '@nuxt/eslint', '@nuxt/content', '@vite-pwa/nuxt'],
+  css: ['~/assets/css/main.css'],
+  colorMode: {
+    preference: 'light',
+    fallback: 'light',
+  },
+  app: {
+    head: {
+      link: [
+        // Required for iPhone / iPad "Add to Home Screen" icon
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
+    },
+  },
   // Prettier owns formatting; ESLint handles logic only (no stylistic rules).
   eslint: {
     config: {
@@ -20,6 +32,41 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: ['better-auth/client/plugins', 'better-auth/vue', 'zod'],
+    },
+  },
+  pwa: {
+    // Turn PWA off in Vitest so virtual:pwa-register/vue is never imported
+    disable: process.env.VITEST === 'true',
+    registerType: 'autoUpdate',
+    manifest: {
+      name: 'Stronger Women Digital Learning Platform',
+      short_name: 'SWApp',
+      theme_color: '#e0004d',
+      background_color: '#f9fafb',
+      display: 'standalone',
+      icons: [
+        {
+          src: '/apple-touch-icon.png',
+          sizes: '192x192',
+          type: 'image/png',
+        },
+        {
+          src: '/pink_heart_mug.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'any maskable',
+        },
+      ],
+    },
+    workbox: {
+      globStrict: false,
+      navigateFallback: undefined,
+      globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+      globIgnores: ['**/favicon.ico'],
+    },
+    devOptions: {
+      enabled: true,
+      type: 'module',
     },
   },
 })

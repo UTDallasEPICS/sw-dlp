@@ -1,23 +1,32 @@
 import { db } from '../../utils/db'
-import { user } from '../../db/schema'
+import { user, prayerRequest } from '../../db/schema'
+import { eq, sql } from 'drizzle-orm'
+import { requireAdmin } from '../../utils/session.ts'
 
-export default defineEventHandler(async () => {
-  const users = await db
+// await requireAdmin(event) add back to test admin
+export default defineEventHandler(async (event) => {
+    await requireAdmin(event)
+
+  // combine user data w/ prayer request data
+  const rows = await db
     .select({
       id: user.id,
-      email: user.email,
       name: user.name,
+      email: user.email,
+      phoneNumber: user.phoneNumber,
       emailVerified: user.emailVerified,
-      image: user.image,
+      admin: user.admin,
+      blocked: user.blocked,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+      prayerRequestCount: sql<number>`count(${prayerRequest.id})`.mapWith(Number),
     })
     .from(user)
-
-  const redacted = users.map((u) => {
-    return {
-      ...u,
-      image: u.image != null,
-    }
-  })
-
-  return redacted
+    .leftJoin(prayerRequest, eq(user.id, prayerRequest.userId))
+    .groupBy(user.id)
+ 
+  return rows.map((row) => ({
+    ...row,
+    hasPrayerRequest: row.prayerRequestCount > 0,
+  }))
 })
