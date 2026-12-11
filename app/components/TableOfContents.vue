@@ -102,8 +102,7 @@
             </span>
 
             <IconChevronDown
-              class="h-5 w-5 text-xs text-gray-500"
-              :class="{ 'rotate-180': isOpen(sIndex) }"
+              :class="`h-5 w-5 text-xs text-gray-500 ${isOpen(sIndex) ? 'rotate-180' : ''}`"
             />
           </button>
         </h2>
