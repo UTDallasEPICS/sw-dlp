@@ -22,8 +22,8 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>
 
-function validateEnv(): Env {
-  const result = envSchema.safeParse(process.env)
+function validateEnv(source: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source)
 
   if (!result.success) {
     const details = result.error.issues
@@ -39,6 +39,20 @@ function validateEnv(): Env {
   return result.data
 }
 
+// The build-time prerender (@nuxt/content) loads the server bundle without the
+// runtime environment, so it gets placeholders and an in-memory database.
+const PRERENDER_ENV = {
+  DATABASE_URL: 'file::memory:',
+  BETTER_AUTH_SECRET: 'prerender-placeholder-secret-not-used-at-runtime',
+  BETTER_AUTH_URL: 'http://localhost:3000',
+  EMAIL_HOST: 'localhost',
+  EMAIL_USER: 'prerender',
+  EMAIL_PASS: 'prerender',
+  EMAIL_FROM: 'prerender@localhost',
+}
+
 // Skip validation under Vitest, which runs without a real environment and does
 // not exercise the code paths that need these variables.
-export const env: Env = process.env.VITEST ? (process.env as unknown as Env) : validateEnv()
+export const env: Env = process.env.VITEST
+  ? (process.env as unknown as Env)
+  : validateEnv(import.meta.prerender ? PRERENDER_ENV : process.env)
