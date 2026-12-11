@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { flushPromises } from '@vue/test-utils'
+import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { ref, nextTick } from 'vue'
 
 import ProfilePage from '~/pages/profile.vue'
@@ -26,7 +25,7 @@ mockNuxtImport('navigateTo', () => mockNavigateTo)
 mockNuxtImport('$fetch', () => mockFetch)
 
 describe('Profile Page', () => {
-  let wrapper: any
+  let wrapper: VueWrapper
 
   beforeEach(async () => {
     vi.clearAllMocks()

@@ -1,4 +1,4 @@
-import { auth } from './utils/auth'
+import type { auth } from './utils/auth'
 
 declare module 'h3' {
   interface H3EventContext {

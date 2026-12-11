@@ -1,7 +1,7 @@
 <script setup lang="ts">
     withDefaults(
         defineProps<{
-            class?: any
+            class?: string
         }>(),
         {
             class: 'w-4 h-4'

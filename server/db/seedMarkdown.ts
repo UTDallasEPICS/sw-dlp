@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
-import { and, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 import * as schema from './schema'
 
@@ -218,20 +218,6 @@ export async function seedMarkdown(db: DatabaseType) {
 
       // Save/update each question
       for (const [index, question] of activityData.questions.entries()) {
-        const isMcq = question.type === 'mcq'
-
-        // Check if question exists
-        const [existingQuestion] = tx
-          .select()
-          .from(schema.activityQuestion)
-          .where(
-            and(
-              eq(schema.activityQuestion.activityId, savedActivity.id),
-              eq(schema.activityQuestion.key, question.id)
-            )
-          )
-          .all()
-
         tx.insert(schema.activityQuestion)
           .values({
             activityId: savedActivity.id,

@@ -1,8 +1,7 @@
 // tests/nuxt/profile/profile-edit.test.ts
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { flushPromises } from '@vue/test-utils'
+import { describe, it, expect, vi } from 'vitest'
+import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { ref, nextTick } from 'vue'
 
 import ProfileEditPage from '~/pages/profile-edit/[field].vue'
@@ -27,7 +26,7 @@ mockNuxtImport('$fetch', () => mockFetch)
 mockNuxtImport('useRoute', () => mockUseRoute)
 
 describe('Profile Edit Page', () => {
-  let wrapper: any
+  let wrapper: VueWrapper
 
   async function mountForField(field: 'name' | 'email' | 'phoneNumber') {
     mockUseRoute.mockReturnValue({
