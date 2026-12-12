@@ -22,7 +22,7 @@ const lockedBadges = page.getByRole('link', { name: /badge, locked/ })
 let totalBadges = 0
 
 await test.step('homepage shows only locked badges and the table of contents', async () => {
-  await expect(page.getByRole('heading', { name: 'Badge Dashboard' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Course Dashboard' })).toBeVisible()
   await expect(lockedBadges.first()).toBeVisible()
   totalBadges = await lockedBadges.count()
   expect(totalBadges).toBeGreaterThan(0)
@@ -49,7 +49,7 @@ await test.step('homepage shows only locked badges and the table of contents', a
    await goTo(page, 'Resources')
    await expect(page.getByRole('heading', { name: 'Emergency Resources' })).toBeVisible()
    await goTo(page, 'Dashboard')
-   await expect(page.getByRole('heading', { name: 'Badge Dashboard' })).toBeVisible()
+   await expect(page.getByRole('heading', { name: 'Course Dashboard' })).toBeVisible()
  })
 
 

@@ -19,11 +19,12 @@
 </script>
 
 <template>
-  <main class="mx-auto my-2 w-full max-w-lg p-4 sm:max-w-xl md:max-w-2xl lg:max-w-3xl">
-    <div aria-label="Badges Dashboard">
-      <h2 class="mb-2 px-2 text-lg font-bold text-gray-900">Badge Dashboard</h2>
+  <main class="mx-auto my-2 w-full max-w-2xl p-4 md:max-w-184 lg:max-w-212">
+    <h1 class="mb-3 text-lg font-bold text-gray-900">Course Dashboard</h1>
+    <section aria-labelledby="badges-heading">
+      <h2 id="badges-heading" class="mb-2 text-sm font-semibold text-gray-900">Badges</h2>
       <div
-        class="grid grid-cols-4 justify-items-center gap-3 rounded-xl border border-[#e5e7eb] bg-white p-4 shadow-lg shadow-black/10 sm:gap-4 sm:p-5"
+        class="grid w-full grid-cols-4 justify-items-center gap-3 rounded-xl border border-[#e5e7eb] bg-white p-3 shadow-lg shadow-black/10 sm:grid-cols-8 sm:gap-4"
       >
         <NuxtLink
           v-for="badge in badges"
@@ -31,7 +32,7 @@
           :to="`/chapters/${badge.slug}`"
           :aria-label="`${badge.title} coffee mug badge, ${badge.earned ? 'earned' : 'locked'}`"
           :title="badge.title"
-          class="relative block aspect-square w-full max-w-18 overflow-hidden rounded-full border focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+          class="relative block aspect-square w-full max-w-17 overflow-hidden rounded-full border focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
           :class="badge.earned
             ? 'border-brand-500 bg-brand-500/10'
             : 'border-gray-200 bg-gray-100'"
@@ -44,8 +45,8 @@
           />
         </NuxtLink>
       </div>
-    </div>
+    </section>
 
-    <TableOfContents class="my-10 shadow-lg shadow-black/10" />
+    <TableOfContents class="my-6 shadow-lg shadow-black/10" />
   </main>
 </template>

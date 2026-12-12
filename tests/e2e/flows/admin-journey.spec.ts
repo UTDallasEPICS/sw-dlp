@@ -50,7 +50,7 @@ test('admin verifies, un-verifies, promotes, demotes and blocks a user', async (
    await setUser(admin, 'Status', 'Verified')
    const again = await (await newContext(browser)).newPage()
    await login(again, email)
-   await expect(again.getByRole('heading', { name: 'Badge Dashboard' })).toBeVisible()
+   await expect(again.getByRole('heading', { name: 'Course Dashboard' })).toBeVisible()
  })
 
 
@@ -88,7 +88,7 @@ test('admin adds a user, who can then log in with the existing account', async (
  const userCtx = await newContext(browser)
  const user = await userCtx.newPage()
  await login(user, email)
- await expect(user.getByRole('heading', { name: 'Badge Dashboard' })).toBeVisible()
+ await expect(user.getByRole('heading', { name: 'Course Dashboard' })).toBeVisible()
 
 
  await adminCtx.close()
